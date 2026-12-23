@@ -6,7 +6,7 @@ import { SCHEMA_VERSION, ENVELOPE } from "./store.js";
 import { nowISO, daysBetween } from "./util.js";
 
 export const FORMAT = "cultures-gestion-sauvegarde";
-export const APP_VERSION = "1.0.0-etape1";
+export const APP_VERSION = "1.1.0-pwa";
 const TYPES = ["farm", "campaign", "crop", "parcel", "plot"]; // types connus à l'étape 1 (d'autres s'ajouteront)
 
 function stable(records) { return JSON.stringify([...records].sort((a, b) => (a.id < b.id ? -1 : 1))); }

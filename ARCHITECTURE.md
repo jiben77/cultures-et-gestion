@@ -17,6 +17,7 @@
 | `js/model.js` | règles métier : exploitation, campagnes, cultures, parcelles, assolement |
 | `js/ui.js`, `js/views.js`, `js/app.js` | interface, écrans, navigation |
 | `sw.js`, `manifest.webmanifest` | installation et fonctionnement hors réseau |
+| `icons/splash/`, `tools/splash.sh` | écrans de démarrage de l'application installée sur iPhone |
 
 ## Modèle de données
 Chaque fiche porte une enveloppe commune :
@@ -46,3 +47,11 @@ Les étapes suivantes ajouteront `task`, `intervention`, `timeEntry`, `person`, 
 4. Sauvegarde JSON complète avec empreinte SHA-256 ; restauration « remplacer » ou « fusionner ».
 5. Rappel de sauvegarde (tous les 7 jours par défaut, ou après 100 modifications).
 6. Suppression toujours confirmée, avec « Annuler » pendant quelques secondes.
+
+## Application installée (PWA) et mises à jour
+- `sw.js` met en cache tous les fichiers à l'installation (en contournant le cache HTTP) et sert toujours
+  `index.html` depuis le cache à l'ouverture : l'application démarre sans réseau.
+- Une nouvelle `VERSION` s'installe en arrière-plan puis **attend** : l'application propose « Mettre à jour »
+  (message `skipWaiting`, puis rechargement). Sur iPhone, la vérification est relancée à chaque retour au premier plan.
+- iOS ne lit pas l'écran de démarrage du manifeste : les images `apple-touch-startup-image` sont déclarées
+  dans `index.html`, une par taille d'écran d'iPhone (portrait).

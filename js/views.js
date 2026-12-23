@@ -27,7 +27,7 @@ export function dashboard(app) {
   if (S.db.kind === "memory") banners.push(`<div class="banner danger"><div class="t"><b>Stockage indisponible</b>Ce navigateur refuse l'enregistrement local : vos saisies seront perdues à la fermeture. Ouvrez l'application dans Safari (hors navigation privée).</div></div>`);
   const rem = backupReminder(S.meta, S.countActive());
   if (rem) banners.push(`<div class="banner warn"><div class="t"><b>Pensez à sauvegarder</b>${esc(rem)} Une sauvegarde protège vos données si le téléphone est perdu ou remplacé.<br><button class="btn small" data-go="#/sauvegarde">Sauvegarder maintenant</button></div></div>`);
-  if (isIOS() && !isStandalone() && !app.preview) banners.push(`<div class="banner info"><div class="t"><b>Installez l'application</b>Sur l'écran d'accueil, elle s'ouvre en plein écran, fonctionne hors réseau et protège mieux vos données.<br><button class="btn small ghost" data-go="#/aide">Voir comment faire</button></div></div>`);
+  if (isIOS() && !isStandalone() && !app.preview) banners.push(`<div class="banner info"><div class="t"><b>Installez l'application</b>Sur l'écran d'accueil, elle s'ouvre en plein écran, fonctionne hors réseau et protège mieux vos données. Faites d'abord une sauvegarde : l'application installée ne voit pas les données saisies dans Safari.<br><button class="btn small ghost" data-go="#/aide">Voir comment faire</button></div></div>`);
   if (S.meta.demo) banners.push(`<div class="banner info"><div class="t"><b>Exploitation d'exemple (fictive)</b>Explorez librement. Pour démarrer avec vos vraies données : Plus › Sauvegarde › Effacer toutes les données.</div></div>`);
 
   const total = sum.croppedSurface;
@@ -470,12 +470,14 @@ export function help(app) {
   return {
     title: "Installer et aide", back: "#/plus",
     html: `<div class="section-t">Installer sur l'écran d'accueil de l'iPhone</div>
-    <div class="card"><ol class="steps"><li>Ouvrez l'adresse de l'application dans <b>Safari</b>.</li><li>Touchez le bouton <b>Partager</b> ${ICONS.share.replace("<svg", '<svg style="width:18px;height:18px;vertical-align:-3px"')} en bas de l'écran.</li><li>Faites défiler et touchez <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li><li>Ouvrez désormais l'application avec l'icône <b>C&amp;G</b>.</li></ol>
+    <div class="card"><ol class="steps"><li>Ouvrez l'adresse de l'application dans <b>Safari</b>.</li><li>Touchez le bouton <b>Partager</b> ${ICONS.share.replace("<svg", '<svg style="width:18px;height:18px;vertical-align:-3px"')} en bas de l'écran.</li><li>Faites défiler (ou touchez <b>Plus</b>) et choisissez <b>Sur l'écran d'accueil</b>.</li><li>Vérifiez que <b>Ouvrir comme app web</b> est activé, puis touchez <b>Ajouter</b>.</li><li>Ouvrez désormais l'application avec l'icône <b>C&amp;G</b>.</li></ol>
     <p class="small muted" style="margin:0">${isStandalone() ? "✓ L'application est déjà installée sur cet appareil." : "Installée, elle s'ouvre en plein écran, fonctionne sans réseau et ses données sont mieux protégées."}</p></div>
+    ${!isStandalone() && !app.preview && app.store.countActive() ? `<div class="banner warn" style="margin-top:12px"><div class="t"><b>Vous avez déjà des données dans Safari</b>Sur iPhone, l'application installée a son propre espace : elle ne voit pas ce que vous avez saisi dans Safari. Avant d'installer, faites une <b>sauvegarde</b>, puis restaurez-la dans l'application installée.<br><button class="btn small" data-go="#/sauvegarde">Sauvegarder maintenant</button></div></div>` : ""}
     ${app.preview ? `<div class="banner warn" style="margin-top:12px"><div class="t"><b>Version de test</b>Vous utilisez l'aperçu de test. L'installation sur l'écran d'accueil et l'usage hors réseau fonctionneront avec la version publiée sur GitHub Pages. Les données saisies ici ne seront pas transférées automatiquement : utilisez une sauvegarde.</div></div>` : ""}
     <div class="section-t">Vos données</div>
     <div class="card small"><p style="margin-top:0">Vos données restent <b>sur votre téléphone</b> : pas de compte, pas de serveur, rien n'est envoyé sur Internet. C'est aussi pourquoi la <b>sauvegarde régulière</b> dans Fichiers ou iCloud Drive est importante.</p>
     <p style="margin-bottom:0">Les calculs sont des indicateurs de gestion établis à partir de vos saisies. Ils ne remplacent ni votre comptabilité, ni l'avis de votre conseiller, et l'application ne constitue pas un registre réglementaire.</p></div>
     <p class="ver">CULTURES &amp; GESTION · La gestion agricole, simplement. · version ${APP_VERSION}</p>`,
+    bind: root => root.querySelector("[data-go]")?.addEventListener("click", e => (location.hash = e.currentTarget.dataset.go)),
   };
 }

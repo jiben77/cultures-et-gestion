@@ -46,6 +46,7 @@ html = html.replace('<link rel="stylesheet" href="css/app.css">', f"<style>{css}
 html = re.sub(r'<link rel="manifest"[^>]*>\n?', "", html)
 html = re.sub(r'<link rel="(icon|apple-touch-icon)"[^>]*>', f'<link rel="icon" href="data:image/png;base64,{icon}">', html, count=1)
 html = re.sub(r'<link rel="apple-touch-icon"[^>]*>\n?', "", html)
+html = re.sub(r'<!-- Écrans de démarrage[^>]*-->\n?|<link rel="apple-touch-startup-image"[^>]*>\n?', "", html)
 html = html.replace('<script type="module" src="js/app.js"></script>', f"<script>window.CG_PREVIEW = true;</script>\n<script type=\"module\">\n{js}\n</script>")
 if "--artifact" in sys.argv:
     # Le service d'aperçu ajoute lui-même <!doctype>, <html>, <head> et <body>.

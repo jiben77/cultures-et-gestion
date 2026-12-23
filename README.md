@@ -22,7 +22,17 @@ Application web installable (PWA) : fonctionne sur iPhone, Android et ordinateur
 2. Réglages du dépôt › Pages › Source : « Deploy from a branch », branche `main`, dossier `/ (root)`.
 3. L'application est servie à l'adresse `https://<compte>.github.io/<depot>/`.
 
-À chaque nouvelle version : modifier `VERSION` dans `sw.js` pour que les téléphones reçoivent la mise à jour.
+À chaque nouvelle version : modifier `VERSION` dans `sw.js` (et `APP_VERSION` dans `js/backup.js`).
+À la prochaine ouverture, l'application installée affiche « Nouvelle version disponible › Mettre à jour ».
+
+## Installation sur iPhone (PWA)
+
+- Ouvrir l'adresse dans Safari › Partager › **Sur l'écran d'accueil** › Ajouter.
+- L'application s'ouvre ensuite en plein écran, avec son écran de démarrage, et fonctionne sans réseau.
+- Sur iPhone, l'application installée a son **propre stockage**, distinct de Safari : pour reprendre des données
+  saisies dans Safari, faire une sauvegarde puis la restaurer dans l'application installée.
+- Écrans de démarrage : `sh tools/splash.sh` (macOS) régénère `icons/splash/` et affiche les balises de `index.html`
+  (à relancer si l'icône change ou pour un nouveau format d'iPhone).
 
 ## Tests
 

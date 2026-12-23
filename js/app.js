@@ -34,10 +34,34 @@ async function start() {
   window.addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
   try { if (navigator.storage?.persist && !(await navigator.storage.persisted())) await navigator.storage.persist(); } catch {}
   try { await app.store.dailySnapshot(); } catch (e) { console.warn(e); }
-  if (!app.preview && "serviceWorker" in navigator && location.protocol !== "file:") {
-    navigator.serviceWorker.register("./sw.js").catch(e => console.warn("Service worker :", e));
-  }
+  if (!app.preview && "serviceWorker" in navigator && location.protocol !== "file:") registerSW();
   render();
+}
+
+// Hors ligne et mises à jour. Sur iPhone, l'application installée revient souvent de l'arrière-plan
+// sans être rechargée : on vérifie donc les mises à jour à chaque retour au premier plan.
+async function registerSW() {
+  let reg;
+  try { reg = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }); }
+  catch (e) { return console.warn("Service worker :", e); }
+  const offer = w => {
+    if (!w || !navigator.serviceWorker.controller) return; // première installation : rien à proposer
+    toast("Nouvelle version de l'application disponible.", {
+      label: "Mettre à jour", ms: 120000,
+      action: () => { reloading = true; w.postMessage("skipWaiting"); },
+    });
+  };
+  let reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (reloading) location.reload(); });
+  if (reg.waiting) offer(reg.waiting);
+  reg.addEventListener("updatefound", () => {
+    const w = reg.installing;
+    w?.addEventListener("statechange", () => { if (w.state === "installed") offer(w); });
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    if (reg.waiting) offer(reg.waiting); else reg.update().catch(() => {});
+  });
 }
 
 function welcome(root) {
